@@ -16,7 +16,7 @@ import {
 } from '../utils/sfx';
 
 export default function GameScreen({ session, onLeave }) {
-  const room = useRoom(session.roomId);
+  const { room, error: roomError, retry } = useRoom(session.roomId);
   const [rolling, setRolling] = useState(false);
   const [muted, setMutedState] = useState(isMuted());
   const [musicOff, setMusicOff] = useState(isMusicMuted());
@@ -28,6 +28,21 @@ export default function GameScreen({ session, onLeave }) {
   }, []);
 
   if (!room) {
+    if (roomError) {
+      return (
+        <div className="h-full flex flex-col items-center justify-center gap-4 px-8 text-center text-white/80">
+          <p>{roomError}</p>
+          <div className="flex gap-3">
+            <button onClick={retry} className="rounded-xl bg-white/20 px-4 py-2 font-semibold">
+              Coba lagi
+            </button>
+            <button onClick={onLeave} className="rounded-xl bg-white/10 px-4 py-2">
+              Keluar
+            </button>
+          </div>
+        </div>
+      );
+    }
     return <div className="h-full flex items-center justify-center text-white/70">Memuat room…</div>;
   }
 
